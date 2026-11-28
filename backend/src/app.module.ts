@@ -17,6 +17,9 @@ import { CallModule } from './calls/call.module';
 
     ConfigModule.forRoot({
       isGlobal: true,
+      envFilePath: process.env.NODE_ENV === 'test'
+        ? '.env.test'
+        : '.env'
     }),
 
     TypeOrmModule.forRootAsync({
@@ -32,6 +35,7 @@ import { CallModule } from './calls/call.module';
         database: config.getOrThrow<string>('DB_NAME'),
 
         autoLoadEntities: true,
+        migrations: [__dirname + '/migrations/*{.js,.ts}'],
         synchronize: false,
       }),
     }),
