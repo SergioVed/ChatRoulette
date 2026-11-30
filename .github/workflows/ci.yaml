@@ -35,3 +35,13 @@ jobs:
 
       - name: Build backend
         run: npm --prefix backend run build
+
+      - name: Start test database
+        run: docker compose -f compose.test.yaml up -d --wait
+
+      - name: Run backend tests
+        run: npm --prefix backend test -- --runInBand
+
+      - name: Stop test database
+        if: always()
+        run: docker compose -f compose.test.yaml down -v
