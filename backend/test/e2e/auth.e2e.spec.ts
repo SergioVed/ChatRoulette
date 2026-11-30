@@ -15,7 +15,7 @@ describe('AuthE2E', () => {
             imports: [AppModule],
         }).compile()
 
-        app = module.createNestApplication();
+        app = module.createNestApplication({ logger: false });
         app.useWebSocketAdapter(new WsAdapter(app))
 
         dataSource = app.get(DataSource);

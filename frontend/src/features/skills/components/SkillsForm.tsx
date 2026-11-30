@@ -14,7 +14,7 @@ export const SkillsForm = () => {
   const [name, setName] = useState('')
   const [selectedSkills, setSelectedSkills] = useState<SelectedSkill[]>([])
   const debouncedValue = useDebounce(name, 1000)
-  const {setCompletedOnBoarding} = useUserContext()
+  const {setUser} = useUserContext()
 
   useEffect(() => {
     void getSkills()
@@ -26,7 +26,7 @@ export const SkillsForm = () => {
     try {
       await saveSkills(selectedSkills)
       await navigate('/', { replace: true })
-      setCompletedOnBoarding(true)
+      setUser(prev => (prev === null ? null : { ...prev, onBoardingCompleted: true }))
     } catch {
       // useSkills exposes the save error for the form to display.
     }

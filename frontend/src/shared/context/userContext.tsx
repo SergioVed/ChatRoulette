@@ -10,7 +10,7 @@ interface UserContextType {
     token: string | null
     setToken: (token: string | null) => void
     user: UserData | null
-    setUser: React.Dispatch<SetStateAction<UserData>>
+    setUser: React.Dispatch<SetStateAction<UserData | null>>
 }
 
 export const UserContext = createContext<UserContextType | null>(null)
