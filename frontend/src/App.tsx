@@ -6,6 +6,7 @@ import RegisterPage from './pages/auth/RegisterPage.tsx'
 import { SkillsSetupPage } from './pages/skills/SkillsSetupPage.tsx'
 import { Chat } from './pages/call'
 import { Layout } from './pages/layout.tsx'
+import { SummariesPage } from './pages/summaries/SummariesPage.tsx'
 
 const publicRoutes = [
   { path: '/login', element: <LoginPage /> },
@@ -51,6 +52,7 @@ export default function App() {
         <Route element={<ProtectedLayout />}>
           <Route element={<Layout />}>
             <Route index element={<Chat />} />
+            <Route path="summaries" element={<SummariesPage />} />
           </Route>
         </Route>
         <Route element={<PublicLayout />}>
