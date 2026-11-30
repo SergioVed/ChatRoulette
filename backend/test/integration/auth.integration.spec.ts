@@ -36,7 +36,8 @@ describe('Auth Integration', () => {
                     password: 'test',
                     database: 'chatroulette_test',
                     entities: [User, UserSkill, Skill],
-                    synchronize: true
+                    synchronize: false,
+                    migrations: [__dirname + '/../../src/migrations/*{.js,.ts}'],
                 }),
 
                 TypeOrmModule.forFeature([User, UserSkill, Skill])
@@ -52,6 +53,8 @@ describe('Auth Integration', () => {
         service = module.get(AuthService);
         jwtService = module.get(JwtService);
         userRepository = module.get(getRepositoryToken(User));
+
+        await dataSource.runMigrations()
     })
 
     beforeEach(async () => {

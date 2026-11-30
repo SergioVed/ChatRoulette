@@ -32,7 +32,8 @@ describe('UserSkillsService Integration', () => {
                     password: 'test',
                     database: 'chatroulette_test',
                     entities: [User, UserSkill, Skill],
-                    synchronize: true
+                    synchronize: false,
+                    migrations: [__dirname + '/../../src/migrations/*{.js,.ts}'],
                 }),
 
                 TypeOrmModule.forFeature([UserSkill, User, Skill])
@@ -51,6 +52,8 @@ describe('UserSkillsService Integration', () => {
         skillRepository = module.get(getRepositoryToken(Skill))
         userRepository = module.get(getRepositoryToken(User))
         dataSource = module.get(DataSource)
+
+        await dataSource.runMigrations()
     })
 
     beforeEach(async () => {

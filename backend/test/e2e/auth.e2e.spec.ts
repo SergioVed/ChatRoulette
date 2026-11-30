@@ -1,4 +1,4 @@
-import {afterAll, afterEach, beforeAll, describe, expect, it} from "@jest/globals";
+import {afterAll, afterEach, beforeAll, beforeEach, describe, expect, it} from "@jest/globals";
 import {INestApplication, ValidationPipe} from "@nestjs/common";
 import {Test} from "@nestjs/testing";
 import {AppModule} from "../../src/app.module";
@@ -34,9 +34,9 @@ describe('AuthE2E', () => {
         await app?.close();
     })
 
-    afterEach(async () => {
+    beforeEach(async () => {
         await dataSource.query(`
-            TRUNCATE TABLE "users", "skills"
+            TRUNCATE TABLE "users", "skills", "user_skills"
             RESTART IDENTITY CASCADE
         `)
     })
@@ -160,7 +160,6 @@ describe('AuthE2E', () => {
 
             expect(response.body).toBeDefined()
 
-            console.log(response.body)
             expect(response.body.onBoardingCompleted).toBe(false)
             expect(response.body.name).toBe(credentials.name)
         })

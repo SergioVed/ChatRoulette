@@ -29,13 +29,16 @@ describe('UsersService Integration', () => {
                     password: 'test',
                     database: 'chatroulette_test',
                     entities: [User, UserSkill, Skill],
-                    synchronize: true
+                    synchronize: false,
+                    migrations: [__dirname + '/../../src/migrations/*{.js,.ts}'],
                 }),
 
                 TypeOrmModule.forFeature([User])
             ],
             providers: [UsersService],
         }).compile()
+
+
 
         await module.init()
 
@@ -44,6 +47,7 @@ describe('UsersService Integration', () => {
             getRepositoryToken(User)
         )
         dataSource = module.get(DataSource)
+        await dataSource.runMigrations()
     })
 
     beforeEach(async () => {
