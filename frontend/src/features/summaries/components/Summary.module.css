@@ -1,0 +1,135 @@
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 1px 2px #12152112;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 304px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(16px, 2.7cqi, 36px);
+  padding: 18px 22px;
+  border-radius: inherit;
+  cursor: pointer;
+  list-style: none;
+  font-size: clamp(16px, 1.5cqi, 20px);
+}
+
+.row::-webkit-details-marker {
+  display: none;
+}
+
+.row:focus-visible {
+  outline: var(--focus-width) solid var(--color-primary);
+  outline-offset: var(--focus-offset);
+}
+
+.metadata {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.6cqi, 22px);
+  min-height: 68px;
+  padding-inline-end: 16px;
+  border-inline-end: 1px solid var(--color-border);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+  color: var(--color-primary);
+}
+
+.icon svg,
+.chevron {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.timing {
+  display: grid;
+  gap: 4px;
+  font-weight: 550;
+}
+
+.duration,
+.chevron {
+  color: var(--color-text-muted);
+}
+
+.duration {
+  font-weight: 400;
+}
+
+.description {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.preview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.card[open] .preview {
+  display: none;
+}
+
+.card[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.fullText {
+  margin: 0 22px;
+  padding-block: 18px 22px;
+  border-top: 1px solid var(--color-border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: clamp(16px, 1.5cqi, 20px);
+}
+
+@container (max-width: 760px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .metadata {
+    min-height: 0;
+    padding-inline-end: 0;
+    border: 0;
+  }
+
+  .icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .chevron {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .fullText {
+    margin-inline: 14px;
+  }
+}

@@ -24,4 +24,11 @@ export class AISummaryController {
         return this.service.save(text, dto.callId);
     }
 
+    @UseGuards(JwtAuthGuard)
+    @Get()
+    public async getAllPerUser (
+        @Req() req: AuthenticatedRequest
+    ) {
+        return this.service.getAllPerUser(req.user.id);
+    }
 }

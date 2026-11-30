@@ -77,4 +77,24 @@ export class AISummaryService {
             throw error;
         }
     }
+
+    async getAllPerUser(userId: string) {
+        const summaries = await this.repository.find({
+            where: [
+                { call: { userOneId: userId } },
+                { call: { userTwoId: userId } },
+            ],
+            relations: { call: true },
+            select: { id: true, callId: true, text: true, call: { id: true, startedAt: true, endedAt: true } },
+            order: { call: { startedAt: 'DESC' }, id: 'ASC' },
+        });
+
+        return summaries.map(({ id, callId, text, call }) => ({
+            id,
+            callId,
+            text,
+            startedAt: call.startedAt,
+            endedAt: call.endedAt,
+        }));
+    }
 }
