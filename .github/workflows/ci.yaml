@@ -20,6 +20,7 @@ jobs:
       DB_NAME: chatroulette_test
       DB_USER: test
       DB_PASSWORD: test
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
 
     steps:
       - name: Checkout repository
