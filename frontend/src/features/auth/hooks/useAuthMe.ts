@@ -26,5 +26,5 @@ export function useAuthMe() {
     }
   }
 
-  return { id: user?.id ?? null, completedOnboarding: user?.completedOnboarding ?? null, loading, error, authMe }
+  return { id: user?.id ?? null, completedOnboarding: user?.onBoardingCompleted ?? null, loading, error, authMe }
 }

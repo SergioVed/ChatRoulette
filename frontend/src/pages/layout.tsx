@@ -12,7 +12,7 @@ export const Layout = () => {
       <header className={styles.header}>
         <p className={styles.brand}>TeacherStudent</p>
         <div className={styles.account}>
-          <span>{user.name}</span>
+          <span>{user?.name}</span>
           <button className={styles.logout} type="button" onClick={logout}>Log out</button>
         </div>
       </header>
