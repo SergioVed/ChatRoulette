@@ -20,7 +20,7 @@ describe('ChatE2E', () => {
             imports: [AppModule],
         }).compile()
 
-        app = module.createNestApplication();
+        app = module.createNestApplication({ logger: false });
         app.useWebSocketAdapter(new WsAdapter(app))
 
         dataSource = app.get(DataSource);
@@ -80,7 +80,6 @@ describe('ChatE2E', () => {
             client.on('message', (message) => {
                 try {
                     const data = JSON.parse(message.toString())
-                    console.log(data)
                     if (data.event === event) {
                         resolve(data)
                     }
