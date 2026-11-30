@@ -1,6 +1,5 @@
-export const API_BASE_URL = "http://localhost:9000";
-export const WS_BASE_URL = "ws://localhost:4321";
-
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:9000'
+export const WS_BASE_URL = import.meta.env.VITE_WS_BASE_URL ?? 'ws://localhost:4321'
 
 export const apiRequest = async (endpoint: string, options: RequestInit = {}) => {
     let response: Response;
