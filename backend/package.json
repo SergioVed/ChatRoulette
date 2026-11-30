@@ -23,7 +23,7 @@
   },
   "jest": {
     "roots": [
-      "<rootDir>/.test-dist/src"
+      "<rootDir>/.test-dist"
     ],
     "testMatch": [
       "**/*.spec.js"
@@ -48,7 +48,9 @@
     "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
+    "supertest": "^7.3.2",
     "typeorm": "^1.1.2",
+    "uuid": "^14.0.3",
     "vitest": "^5.1.0",
     "ws": "^8.22.2"
   },
@@ -60,6 +62,7 @@
     "@types/jest": "^30.0.0",
     "@types/multer": "^2.3.0",
     "@types/node": "^24.19.2",
+    "@types/supertest": "^7.2.1",
     "@types/ws": "^8.18.2",
     "@vitest/coverage-v8": "^5.1.2",
     "jest": "^30.5.2",

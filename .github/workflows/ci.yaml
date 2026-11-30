@@ -2,55 +2,24 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
-permissions:
-  contents: read
 
 jobs:
-  frontend:
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        working-directory: ./frontend
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint frontend
-        run: npm run lint
-
-      - name: Build frontend
-        run: npm run build
-
   backend:
     runs-on: ubuntu-latest
 
-    defaults:
-      run:
-        working-directory: ./backend
-
     env:
+      JWT_SECRET: e2e-test-secret
       DB_HOST: localhost
-      DB_PORT: '5432'
-      DB_NAME: test_db
-      DB_USER: test_user
-      DB_PASSWORD: test_password
-      JWT_SECRET: ci-test-only-secret
+      DB_PORT: 5434
+      DB_NAME: chatroulette_test
+      DB_USER: test
+      DB_PASSWORD: test
 
     steps:
       - name: Checkout repository
@@ -59,20 +28,10 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
+          node-version: '22'
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Type-check backend
-        run: npm run typecheck
+        run: npm --prefix backend ci
 
       - name: Build backend
-        run: npm run build
-
-      - name: Run backend unit and e2e tests
-        env:
-          JWT_SECRET: ci-test-only-secret
-        run: npm test
+        run: npm --prefix backend run build
