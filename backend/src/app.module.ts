@@ -37,6 +37,7 @@ import { CallModule } from './calls/call.module';
         autoLoadEntities: true,
         migrations: [__dirname + '/migrations/*{.js,.ts}'],
         synchronize: false,
+        migrationsRun: true
       }),
     }),
 
