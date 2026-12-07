@@ -33,3 +33,4 @@ jobs:
             cd ~/ChatRoulette &&
             git pull --ff-only origin main &&
             docker compose -f compose.prod.yaml up -d --build
+          '
