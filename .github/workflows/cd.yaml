@@ -32,5 +32,5 @@ jobs:
           ssh -i ~/.ssh/deploy_key "$EC2_USER@$EC2_HOST" '
             cd ~/ChatRoulette &&
             git pull --ff-only origin main &&
-            docker compose -f compose.prod.yaml up -d --build
+            docker compose --env-file backend/.env -f compose.prod.yaml up -d --build
           '
