@@ -9,7 +9,6 @@ import {useLogout} from "../../auth/hooks/useLogout.tsx";
 import {useMediaRecord} from "../../recording/hooks/useMediaRecord.ts";
 import {getCombinedStreams} from "../../recording/utils/createMixedAudioStream.ts";
 
-
 export function useConversation (localStream: MediaStream | null) {
 
     const {token} = useUserContext()
@@ -62,15 +61,6 @@ export function useConversation (localStream: MediaStream | null) {
         isInitiatorRef.current = false
     }
 
-
-
-
-
-
-
-
-
-
     useEffect(() => {
         if (connectionState === 'connected' && localStream !== null && remoteStream !== null) {
             const {stream, dispose} = getCombinedStreams(localStream, remoteStream)
@@ -118,17 +108,6 @@ export function useConversation (localStream: MediaStream | null) {
             setPartner(null)
         }
     }, [])
-
-
-
-
-
-
-
-
-
-
-
 
     async function handleMessages (message: ServerMessage) {
         switch (message.event) {

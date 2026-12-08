@@ -6,8 +6,10 @@ import {sendRecording} from "../api/sendRecording.ts";
 export function useMediaRecord () {
 
     const {token} = useUserContext()
-    let chunks: Blob[] = []
-    const recorder = useRef<MediaRecorder | null>(null)
+    const recording = useRef<{
+        chunks: Blob[],
+        recorder: MediaRecorder
+    } | null>(null)
 
     function createMediaRecoder (stream: MediaStream, dispose: () => Promise<void>) {
         const currentRecorder = new MediaRecorder(stream)
@@ -18,18 +20,18 @@ export function useMediaRecord () {
             })
         }, { once: true })
 
-        recorder.current = currentRecorder
+        recording.current.recorder = currentRecorder
     }
 
     function startRecording () {
-        const currentRecorder = recorder.current;
+        const currentRecorder = recording.current.recorder;
         if (currentRecorder == null) {
             return;
         }
 
         currentRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
-                chunks.push(event.data)
+                recording.current.chunks.push(event.data)
             }
         }
 
@@ -37,24 +39,23 @@ export function useMediaRecord () {
     }
 
     function stopRecording (callId: string, shouldUpload: boolean) {
-        const currentRecorder = recorder.current;
+        const currentRecorder = recording.current.recorder;
         if (currentRecorder == null || currentRecorder.state === "inactive") {
             return;
         }
 
         currentRecorder.onstop = () => {
-            const recordedChunks = chunks
-            chunks = []
+            const recordedChunks = recording.current.chunks
+            recording.current.chunks = []
 
             if (shouldUpload && token) {
                 const audioBlob = new Blob(recordedChunks, {
                     type: currentRecorder.mimeType
                 })
-                try {
-                    void sendRecording(callId, audioBlob, token)
-                } catch (error) {
 
-                }
+                void sendRecording(callId, audioBlob, token).catch((error) => {
+                    console.error('Could not upload the recording', error)
+                })
             }
         }
 

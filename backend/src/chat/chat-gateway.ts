@@ -19,7 +19,6 @@ import {ErrorMessage} from "./messages/ErrorMessage";
 import {AuthenticatedMessage} from "./messages/AuthenticatedMessage";
 import {BadRequestException, UnauthorizedException} from "@nestjs/common";
 import {Message} from "./messages/message";
-import {Call} from "../calls/call.entity";
 import {CallService} from "../calls/call.service";
 
 @WebSocketGateway(4321)
