@@ -6,11 +6,19 @@ import {sendRecording} from "../api/sendRecording.ts";
 export function useMediaRecord () {
 
     const {token} = useUserContext()
-    const chunks = useRef<Blob[]>([])
+    let chunks: Blob[] = []
     const recorder = useRef<MediaRecorder | null>(null)
 
-    function createMediaRecoder (stream: MediaStream) {
-        recorder.current = new MediaRecorder(stream);
+    function createMediaRecoder (stream: MediaStream, dispose: () => Promise<void>) {
+        const currentRecorder = new MediaRecorder(stream)
+
+        currentRecorder.addEventListener('stop', () => {
+            void dispose().catch((error) => {
+                console.error('Could not close the recording audio context', error)
+            })
+        }, { once: true })
+
+        recorder.current = currentRecorder
     }
 
     function startRecording () {
@@ -21,7 +29,7 @@ export function useMediaRecord () {
 
         currentRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
-                chunks.current.push(event.data)
+                chunks.push(event.data)
             }
         }
 
@@ -35,14 +43,18 @@ export function useMediaRecord () {
         }
 
         currentRecorder.onstop = () => {
-            const recordedChunks = chunks.current
-            chunks.current = []
+            const recordedChunks = chunks
+            chunks = []
 
             if (shouldUpload && token) {
                 const audioBlob = new Blob(recordedChunks, {
                     type: currentRecorder.mimeType
                 })
-                void sendRecording(callId, audioBlob, token)
+                try {
+                    void sendRecording(callId, audioBlob, token)
+                } catch (error) {
+
+                }
             }
         }
 

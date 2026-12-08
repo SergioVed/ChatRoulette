@@ -73,9 +73,8 @@ export function useConversation (localStream: MediaStream | null) {
 
     useEffect(() => {
         if (connectionState === 'connected' && localStream !== null && remoteStream !== null) {
-            const stream = getCombinedStreams(localStream, remoteStream)
-            createMediaRecoder(stream)
-
+            const {stream, dispose} = getCombinedStreams(localStream, remoteStream)
+            createMediaRecoder(stream, dispose)
             startRecording()
         }
 
@@ -107,6 +106,11 @@ export function useConversation (localStream: MediaStream | null) {
         })
 
         return () => {
+            const callId = callIdRef.current
+            if (callId !== null) {
+                stopRecording(callId, isInitiatorRef.current)
+            }
+
             transport.close()
             socket.current = null
             callIdRef.current = null

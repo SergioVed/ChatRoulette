@@ -11,5 +11,8 @@ export function getCombinedStreams (localStream: MediaStream, remoteStream: Medi
     localSource.connect(destination);
     remoteSource.connect(destination);
 
-    return destination.stream;
+    return {
+        stream: destination.stream,
+        dispose: () => audioContext.close()
+    };
 }
