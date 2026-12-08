@@ -20,10 +20,7 @@ export function useMediaRecord () {
             })
         }, { once: true })
 
-        if (recording.current === null) {
-            return
-        }
-        recording.current.recorder = currentRecorder
+        recording.current = { recorder: currentRecorder, chunks: [] }
     }
 
     function startRecording () {
