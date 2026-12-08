@@ -152,7 +152,12 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     handleAnswer(@ConnectedSocket() client: WebSocket, @MessageBody() data: any){
         if (!this.requireAuthenticated(client)) return
 
-        const message = new OfferAnswerMessage(EventType.ANSWER, data.description)
+        const callId = this.userMatchingService.getCallId(client);
+        if (!callId || data.callId !== callId) {
+            return
+        }
+
+        const message = new OfferAnswerMessage(EventType.ANSWER, data.description, callId)
         this.sendToPartner(message, client)
     }
 
@@ -160,7 +165,12 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     handleOffer(@ConnectedSocket() client: WebSocket, @MessageBody() data: any){
         if (!this.requireAuthenticated(client)) return
 
-        const message = new OfferAnswerMessage(EventType.OFFER, data.description)
+        const callId = this.userMatchingService.getCallId(client);
+        if (!callId || data.callId !== callId) {
+            return
+        }
+
+        const message = new OfferAnswerMessage(EventType.OFFER, data.description, callId)
         this.sendToPartner(message, client)
     }
 

@@ -18,15 +18,16 @@ export function usePeerConnection (
     function setupPeerConnection () {
         const peer = new PeerSession()
 
-        if (peer !== peerConnection.current) {
-            return
-        }
-
         peer.onRemoteStream((streams) => {
             setRemoteStream(streams[0] ?? null)
         })
 
-        peer.sendIceCandidate(onIceCandidate)
+        peer.sendIceCandidate((candidate) => {
+            if (peerConnection.current !== peer) {
+                return
+            }
+            onIceCandidate(candidate)
+        })
         unsubscribeConnectionRef.current = peer.onConnectionStateChange(setConnectionState)
 
         peerConnection.current = peer

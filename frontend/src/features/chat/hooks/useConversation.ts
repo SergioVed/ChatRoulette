@@ -23,17 +23,15 @@ export function useConversation (localStream: MediaStream | null) {
         replacePeerConnection,
         getPeerConnection
     } = usePeerConnection((candidate) => {
-        const transport = socket.current;
-
-        if (!transport) {
-            throw new Error("Transport is null");
-        }
+        const transport = socket.current
+        const callId = callIdRef.current
+        if (!transport || callId === null) return
 
         transport.sendMessage({
             event: EventType.ICE_CANDIDATE,
             data: {
                 candidate: candidate.toJSON(),
-                callId: callIdRef.current
+                callId
             }
         });
     })
@@ -158,7 +156,7 @@ export function useConversation (localStream: MediaStream | null) {
 
                     transport.sendMessage({
                         event: EventType.OFFER,
-                        data: {description},
+                        data: {description, callId},
                     })
                 }
                 break
@@ -171,28 +169,42 @@ export function useConversation (localStream: MediaStream | null) {
             }
 
             case EventType.OFFER: {
+                const {callId, description} = message.data
+                if (!callId || callIdRef.current !== callId) {
+                    break
+                }
+
                 const peer = getPeerConnection()
                 const transport = socket.current
                 if (!peer || !transport) {
                     throw new Error('Peer connection or transport is null')
                 }
 
-                const answer = await peer.handleOffer(message.data.description);
+                const answer = await peer.handleOffer(description)
+                if (callIdRef.current !== callId) {
+                    break
+                }
+
                 transport.sendMessage({
                     event: EventType.ANSWER,
-                    data: {description: answer}
+                    data: {description: answer, callId}
                 })
 
                 break;
             }
 
             case EventType.ANSWER: {
+                const {callId, description} = message.data
+                if (!callId || callIdRef.current !== callId) {
+                    break
+                }
+
                 const peer = getPeerConnection()
                 if (!peer) {
                     throw new Error('Peer connection is null')
                 }
 
-                await peer.handleAnswer(message.data.description)
+                await peer.handleAnswer(description)
                 break
             }
 

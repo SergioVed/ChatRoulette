@@ -24,7 +24,7 @@ export type ServerMessage =
     | { event: EventType.CONNECTED; data: { message: string } }
     | { event: EventType.DISCONNECTED; data: { message: string } }
     | { event: EventType.MATCHED; data: {initiator: boolean, skillName: string, userName: string, callId: string}}
-    | { event: EventType.OFFER | EventType.ANSWER; data: { description: RTCSessionDescriptionInit } }
+    | { event: EventType.OFFER | EventType.ANSWER; data: { description: RTCSessionDescriptionInit, callId: string } }
     | { event: EventType.ICE_CANDIDATE; data: { candidate: RTCIceCandidateInit, callId: string } }
         // | { event: EventType.TEST_DISC}
 
