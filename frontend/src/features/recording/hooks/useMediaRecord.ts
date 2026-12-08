@@ -20,37 +20,40 @@ export function useMediaRecord () {
             })
         }, { once: true })
 
+        if (recording.current === null) {
+            return
+        }
         recording.current.recorder = currentRecorder
     }
 
     function startRecording () {
-        const currentRecorder = recording.current.recorder;
-        if (currentRecorder == null) {
+        const currentRecording = recording.current
+        if (currentRecording == null) {
             return;
         }
 
-        currentRecorder.ondataavailable = (event) => {
+        currentRecording.recorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
-                recording.current.chunks.push(event.data)
+                currentRecording.chunks.push(event.data)
             }
         }
 
-        currentRecorder.start();
+        currentRecording.recorder.start();
     }
 
     function stopRecording (callId: string, shouldUpload: boolean) {
-        const currentRecorder = recording.current.recorder;
-        if (currentRecorder == null || currentRecorder.state === "inactive") {
+        const currentRecording = recording.current;
+        if (currentRecording == null || currentRecording.recorder.state === "inactive") {
             return;
         }
 
-        currentRecorder.onstop = () => {
-            const recordedChunks = recording.current.chunks
-            recording.current.chunks = []
+        currentRecording.recorder.onstop = () => {
+            const recordedChunks = currentRecording.chunks
+            currentRecording.chunks = []
 
             if (shouldUpload && token) {
                 const audioBlob = new Blob(recordedChunks, {
-                    type: currentRecorder.mimeType
+                    type: currentRecording.recorder.mimeType
                 })
 
                 void sendRecording(callId, audioBlob, token).catch((error) => {
@@ -59,7 +62,7 @@ export function useMediaRecord () {
             }
         }
 
-        currentRecorder.stop()
+        currentRecording.recorder.stop()
     }
 
 
