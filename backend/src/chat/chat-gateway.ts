@@ -19,13 +19,16 @@ import {ErrorMessage} from "./messages/ErrorMessage";
 import {AuthenticatedMessage} from "./messages/AuthenticatedMessage";
 import {BadRequestException, UnauthorizedException} from "@nestjs/common";
 import {Message} from "./messages/message";
+import {Call} from "../calls/call.entity";
+import {CallService} from "../calls/call.service";
 
 @WebSocketGateway(4321)
 export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     constructor(
         private userMatchingService: ChatService,
-        private authService: AuthService
+        private authService: AuthService,
+        private callService: CallService
     ) {}
 
     handleDisconnect(client: WebSocket, reason?: string) {
@@ -105,10 +108,16 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         }
     }
 
-    private endCall(client: WebSocket, initiator: boolean) {
+    private async endCall(client: WebSocket, initiator: boolean) {
         const partner = this.userMatchingService.findPairedClient(client);
 
+        const callId = this.userMatchingService.getCallId(client);
         this.userMatchingService.removePair(client);
+
+        if (callId !== undefined) {
+            await this.callService.endCall(callId);
+        }
+
 
         if (partner?.readyState === WebSocket.OPEN) {
             partner.send(JSON.stringify(new EndCallMessage(initiator)));
@@ -130,7 +139,12 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
     handleIceCandidate(@ConnectedSocket() client: WebSocket, @MessageBody() data: any) {
         if (!this.requireAuthenticated(client)) return
 
-        const message = new IceCandidateMessage(data.candidate)
+        const callId = this.userMatchingService.getCallId(client);
+        if (!callId || data.callId !== callId) {
+            return
+        }
+
+        const message = new IceCandidateMessage(data.candidate, callId)
         this.sendToPartner(message, client)
     }
 

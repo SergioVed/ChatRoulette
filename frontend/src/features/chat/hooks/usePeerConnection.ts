@@ -18,6 +18,10 @@ export function usePeerConnection (
     function setupPeerConnection () {
         const peer = new PeerSession()
 
+        if (peer !== peerConnection.current) {
+            return
+        }
+
         peer.onRemoteStream((streams) => {
             setRemoteStream(streams[0] ?? null)
         })

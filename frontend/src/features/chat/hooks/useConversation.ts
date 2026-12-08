@@ -32,7 +32,8 @@ export function useConversation (localStream: MediaStream | null) {
         transport.sendMessage({
             event: EventType.ICE_CANDIDATE,
             data: {
-                candidate: candidate.toJSON()
+                candidate: candidate.toJSON(),
+                callId: callIdRef.current
             }
         });
     })
@@ -196,6 +197,10 @@ export function useConversation (localStream: MediaStream | null) {
             }
 
             case EventType.ICE_CANDIDATE: {
+                if (message.data.callId !== callIdRef.current) {
+                    return;
+                }
+
                 const peer = getPeerConnection()
                 if (!peer) {
                     throw new Error('Peer connection is null')

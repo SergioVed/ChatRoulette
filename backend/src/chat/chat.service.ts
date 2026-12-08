@@ -16,6 +16,8 @@ export class ChatService {
     private queue: QueueObj[]
     private partners: Map<WebSocket, WebSocket>
     private authenticatedSocketUsers: Map<WebSocket, AuthenticatedUser>
+    private pendingSearches = new Map<WebSocket, symbol>()
+    private callIds = new Map<WebSocket, string>()
 
     constructor(
         private userSkillsService: UserSkillsService,
@@ -24,6 +26,10 @@ export class ChatService {
         this.queue = [];
         this.partners = new Map<WebSocket, WebSocket>()
         this.authenticatedSocketUsers = new Map<WebSocket, AuthenticatedUser>()
+    }
+
+    public getCallId (client: WebSocket) {
+        return this.callIds.get(client);
     }
 
     public getClientFromAuthenticatedSocketUsers (client: WebSocket) {
@@ -49,6 +55,7 @@ export class ChatService {
     }
 
     public cancelSearch (client: WebSocket) {
+        this.pendingSearches.delete(client)
         this.removeFromQueue(client)
     }
 
@@ -60,8 +67,11 @@ export class ChatService {
         const partner = this.partners.get(client)
 
         this.partners.delete(client)
+        this.callIds.delete(client)
+
         if (partner) {
             this.partners.delete(partner)
+            this.callIds.delete(partner)
         }
     }
 
@@ -71,7 +81,15 @@ export class ChatService {
             this.removePair(requestingClient)
         }
 
+        const search = Symbol();
+        this.pendingSearches.set(requestingClient, search);
+
         const currentUserSkill = await this.userSkillsService.findOne(userId, skillId)
+
+        if (this.pendingSearches.get(requestingClient) !== search) {
+            return null
+        }
+
         if (!currentUserSkill) {
             throw new BadRequestException()
         }
@@ -87,6 +105,9 @@ export class ChatService {
             const call = await this.calls.createCall(
                 currentUserSkill.user.id, partner.user.userId, currentUserSkill.skill.id, new Date(),
             );
+
+            this.callIds.set(requestingClient, call.id);
+            this.callIds.set(partner.client, call.id);
 
             return {
                 callId: call.id,
